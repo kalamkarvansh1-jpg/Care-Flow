@@ -1,99 +1,84 @@
-# CareFlow — Clinical Pathway Process Mining
+# CareFlow — Clinical Pathway Process Mining & Operational Workflow Analytics
 
-CareFlow is a healthcare process analytics prototype designed for exploring observed clinical pathways, activity transitions, event durations, and process variants. The application provides clinical teams, operational analysts, and researchers with interactive exploratory process mining tools to inspect care bottlenecks and analyze treatment pathways from event logs.
+CareFlow is a healthcare workflow analytics prototype for retrospective process discovery, pathway exploration, operational bottleneck analysis, empirical duration analysis, and exploratory what-if simulation. It combines a React/TypeScript frontend with a Python FastAPI backend.
 
----
+> **Scope and safety:** CareFlow is an administrative workflow analytics prototype. It is not a clinical decision-support system or a certified medical device. It does not diagnose, triage, predict patient risk, recommend treatment, or make claims of clinical efficacy. Simulated improvements are hypothetical operational scenarios, not measured clinical outcomes.
 
-## Current Features
+## Main capabilities
+- Interactive dashboard for cases, events, activity volumes, pathway variants, and durations.
+- Directly-follows graph (DFG) process-flow exploration.
+- Process variant and event-log exploration.
+- Bottleneck analysis using observed transition durations.
+- CSV ingestion with configurable column mapping and validation.
+- FastAPI endpoints for health, datasets, cases, conformance, simulation, and reports.
+- Deterministic heuristic conformance checks with explicit handling of unconfigured reference models.
+- Parametric what-if simulation that preserves the empirical baseline.
+- Executive report generation and data export.
 
-- **Overview Dashboard**: High-level clinical pathway metrics displaying total case throughput, total recorded events, median case durations, distinct process variant counts, activity volume distributions, daily case arrival/completion trends, and observed pathway summaries.
-- **KPI Cards & Interactive Charts**: Summary metric cards and Chart.js visualizations (time-series trends and horizontal activity frequency bars) that dynamically recompute in the browser based on active filters and loaded datasets.
-- **Observed Process Flow Visualization**: Directed process graph (Directly-Follows Graph) rendering activity nodes, directional transition arrows, transition case counts, median elapsed step durations, and rework feedback loops, complete with transition frequency threshold filtering and interactive node inspection.
-- **Process Variant Exploration**: Breakdown of observed patient pathway sequences with case counts, relative prevalence, and one-click filtering to isolate specific variants.
-- **Bottleneck Analysis**: Automated ranking and breakdown of high-latency transitions between clinical activities to highlight operational delays.
-- **Event Log Explorer**: Searchable, paginated event log table with an interactive case detail drawer illustrating full chronological patient journey timelines.
-- **CSV Upload & Column Mapping**: In-browser CSV ingestion engine with configurable column-mapping support (Case ID, Activity, Timestamp, Department/Resource), schema pre-validation checks, and clear error reporting.
-- **Filters & Data Export**: Dynamic filtering by activity, variant, transition frequency threshold, and date range presets, accompanied by summary metrics export and filtered event log CSV export.
+## Technology
+- Frontend: React 19, TypeScript, Vite, Chart.js, Tailwind CSS.
+- Backend: Python 3.12, FastAPI, Pydantic, pytest.
+- Deployment configuration: Dockerfiles, Docker Compose, Nginx reverse proxy.
 
----
+## Run locally
 
-## Technology Stack
-
-The application is built entirely with modern frontend web technologies:
-
-- **Core & Language**: [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/)
-- **Build Tooling & Dev Server**: [Vite 8](https://vitejs.dev/)
-- **Routing**: [React Router DOM v7](https://reactrouter.com/)
-- **Data Visualization**: [Chart.js v4](https://www.chartjs.org/), [react-chartjs-2](https://react-chartjs-2.js.org/), and custom responsive SVG directed graphs
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Client-Side CSV Parsing**: [Papa Parse](https://www.papaparse.com/)
-- **Code Quality & Linter**: [Oxlint](https://oxc.rs/)
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) (version 20.19+ or 22.12+, compatible with the installed Vite 8 version)
-- `npm` (included with Node.js)
-
-### Installation
-
-Clone the repository and install dependencies:
+### Frontend
+Prerequisites: Node.js 20.19+ or 22.12+, npm.
 
 ```bash
-git clone https://github.com/kalamkarvansh1-jpg/Care-Flow.git
-cd Care-Flow
 npm install
-```
-
-### Running Locally
-
-Start the Vite development server:
-
-```bash
 npm run dev
 ```
 
-Open your browser and navigate to the local development URL (typically `http://localhost:5173/`).
+Open the local URL printed by Vite (typically http://localhost:5173).
 
----
-
-## Development Checks
-
-To validate type safety, production bundle creation, and linting standards:
+### Backend
+Create and activate a Python virtual environment, then install backend dependencies:
 
 ```bash
-# Type check and build production distribution bundle
-npm run build
-
-# Run Oxlint checks across the codebase
-npm run lint
+cd backend
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS/Linux:
+# source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
----
+Backend health endpoint: http://127.0.0.1:8000/api/v1/health
 
-## Data and Privacy
+Configuration: use `backend/.env.example` as a reference. Do not commit real credentials or secrets.
 
-- **Synthetic Demonstration Data**: The preloaded clinical pathway presets (e.g., Sepsis Pathway, Cardiology Inpatient Pathway) consist entirely of procedurally generated synthetic demonstration data. They do not represent real patients or genuine hospital databases.
-- **User Uploads & Sensitive Information**: When uploading custom event logs via the CSV import modal, ensure the data is fully authorized for use and properly de-identified. Datasets must not contain Protected Health Information (PHI), Personally Identifiable Information (PII), or unauthorized patient records.
+## Quality checks
+From the repository root:
 
----
+```bash
+npm run build
+npm run lint
+npx tsc -b
+```
 
-## Current Project Scope
+Backend tests (from `backend/`, with dependencies installed):
 
-This repository currently implements a **client-side frontend prototype**. 
-- Ingestion, validation, variant extraction, transition timing, and bottleneck metrics are calculated directly in the browser via TypeScript data processing utilities.
-- Python-based data pipelines, a dedicated FastAPI/Flask backend, and algorithmic process mining integrations (e.g., PM4Py) have not yet been implemented in this release.
+```bash
+pytest -q
+```
 
----
+The submitted release-readiness evidence records 114 backend tests, 11 API client tests, 655 frontend QA checks, and 12 live HTTP checks (792 checks across these reported layers). TypeScript, lint, and production build checks were also reported passing. These counts are reproduced from the supplied project audit reports; rerun them in the target environment before a new release.
 
-## Future Development
+## Deployment status
+Dockerfiles, Nginx configuration, and Compose files are included. The supplied audit records static configuration verification, but Docker Engine/Compose were unavailable on the audit host. Therefore container image builds, container networking, and runtime health checks remain **unverified**. Do not describe the container deployment as tested or production-ready until it has been run on an authorized staging host.
 
-Planned enhancements for subsequent phases include:
-- **Backend Architecture**: Integration with a FastAPI service for handling large-scale institutional event logs.
-- **Advanced Process Mining**: PM4Py integration for conformance checking, Inductive Miner algorithms, and token-based replay.
-- **Data Cleaning & Preprocessing**: Automated detection and handling of missing event timestamps, case outliers, and multi-resource dependencies.
-- **Real Dataset Validation**: Clinical workflow validation against standardized, authorized open healthcare datasets.
+## Data, privacy, and governance
+- Demonstration cohorts are procedurally generated synthetic data and must not be described as real patient records or as BPI/academic benchmark data.
+- The provenance, license, consent basis, and institutional rights for the canonical source dataset are undocumented in the supplied audit. Keep it restricted; do not publish or externally distribute it until rights and governance are confirmed.
+- Do not upload PHI, PII, credentials, or unauthorized records.
+- Clinical pathway specifications, operational SLA thresholds, and institutional use require appropriate stakeholder review.
+- No clinician sign-off, IRB approval, or regulatory clearance is evidenced in the supplied release documents.
+
+## Release classification
+The supplied final audit classifies the software as **PASS WITH LIMITATIONS** for technical implementation, while Docker runtime verification is **BLOCKED** and institutional/data-governance review is **PENDING**. This supports a controlled technical demonstration using synthetic data subject to normal security controls; it does not establish production or clinical deployment approval.
+
+## Key documentation
+See `reports/` for architecture, data profiling, process-mining methodology, validation, security, deployment readiness, release blockers, and rollback documentation.
